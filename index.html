@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Improved Smart Road IoT App</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+</head>
+<body>
+    <header class="bg-dark text-warning py-3">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div class="logo fs-3 fw-bold">Smart Road IoT</div>
+            <nav>
+                <button id="loginBtn" class="btn btn-outline-warning me-2">Login/Register</button>
+                <button id="subscribeBtn" class="btn btn-outline-warning me-2">Subscribe</button>
+                <button id="feedbackBtn" class="btn btn-outline-warning me-2">Feedback</button>
+                <button id="sosBtn" class="btn btn-danger">SOS Emergency</button>
+                <button id="themeToggle" class="btn btn-secondary ms-2">Toggle Theme</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container my-4">
+        <section id="dashboard" class="hidden">
+            <h1 class="text-center mb-4">Welcome, <span id="userName"></span>!</h1>
+            
+            <div class="row g-4">
+                <!-- User Profile -->
+                <div class="col-md-4">
+                    <div class="card bg-dark text-warning border-warning animate-fade-in">
+                        <div class="card-body">
+                            <h2>User Profile</h2>
+                            <p id="userEmail"></p>
+                            <button id="editProfile" class="btn btn-warning">Edit Profile</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Analytics -->
+                <div class="col-md-8">
+                    <div class="card bg-dark text-warning border-warning animate-fade-in">
+                        <div class="card-body">
+                            <h2>Analytics</h2>
+                            <ul id="analytics"></ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Real-time Accident Alerts -->
+                <div class="col-md-6">
+                    <div class="card bg-dark text-warning border-warning animate-fade-in">
+                        <div class="card-body">
+                            <h2>Real-Time Accident Alerts</h2>
+                            <div id="alerts" class="alerts"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Traffic Jams -->
+                <div class="col-md-6">
+                    <div class="card bg-dark text-warning border-warning animate-fade-in">
+                        <div class="card-body">
+                            <h2>Traffic Jams</h2>
+                            <div id="traffic"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Safest Route -->
+                <div class="col-md-6">
+                    <div class="card bg-dark text-warning border-warning animate-fade-in">
+                        <div class="card-body">
+                            <h2>Safest Route</h2>
+                            <input type="text" id="start" class="form-control mb-2" placeholder="Start location">
+                            <input type="text" id="destination" class="form-control mb-2" placeholder="Destination">
+                            <button id="getRoute" class="btn btn-warning">Get Route</button>
+                            <div id="route" class="mt-3"></div>
+                            <div id="speedAlert" class="text-danger mt-2"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Weather -->
+                <div class="col-md-6">
+                    <div class="card bg-dark text-warning border-warning animate-fade-in">
+                        <div class="card-body">
+                            <h2>Weather Info</h2>
+                            <div id="weather"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- EV Charging Stations -->
+                <div class="col-md-6">
+                    <div class="card bg-dark text-warning border-warning animate-fade-in">
+                        <div class="card-body">
+                            <h2>EV Charging Stations</h2>
+                            <input type="text" id="stationSearch" class="form-control mb-2" placeholder="Search stations">
+                            <div id="map" class="map"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- V2V Communication -->
+                <div class="col-md-6">
+                    <div class="card bg-dark text-warning border-warning animate-fade-in">
+                        <div class="card-body">
+                            <h2>V2V Communication</h2>
+                            <div id="v2vChat" class="chat-box border border-warning p-2 mb-2" style="height: 200px; overflow-y: auto;"></div>
+                            <input type="text" id="v2vMessage" class="form-control mb-2" placeholder="Send message to nearby vehicles">
+                            <button id="sendV2V" class="btn btn-warning">Send</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Login/Register Modal -->
+    <div id="authModal" class="modal fade" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content bg-dark text-warning">
+                <div class="modal-header border-warning">
+                    <h5 class="modal-title" id="authTitle">Login</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="text" id="username" class="form-control mb-2" placeholder="Username">
+                    <input type="email" id="email" class="form-control mb-2" placeholder="Email">
+                    <input type="password" id="password" class="form-control mb-2" placeholder="Password">
+                    <button id="submitAuth" class="btn btn-warning">Submit</button>
+                    <button id="toggleAuth" class="btn btn-secondary mt-2">Switch to Register/Login</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subscribe Modal -->
+    <div id="subscribeModal" class="modal fade" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content bg-dark text-warning">
+                <div class="modal-header border-warning">
+                    <h5 class="modal-title">Subscribe</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="email" id="subEmail" class="form-control mb-2" placeholder="Email">
+                    <select id="subPlan" class="form-select mb-2">
+                        <option>Basic - Free</option>
+                        <option>Premium - $9.99/mo</option>
+                        <option>Pro - $19.99/mo</option>
+                    </select>
+                    <button id="submitSubscribe" class="btn btn-warning">Subscribe</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Modal -->
+    <div id="feedbackModal" class="modal fade" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content bg-dark text-warning">
+                <div class="modal-header border-warning">
+                    <h5 class="modal-title">Feedback</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="rating" class="mb-2">
+                        <span class="star" data-value="1">★</span>
+                        <span class="star" data-value="2">★</span>
+                        <span class="star" data-value="3">★</span>
+                        <span class="star" data-value="4">★</span>
+                        <span class="star" data-value="5">★</span>
+                    </div>
+                    <textarea id="feedbackText" class="form-control mb-2" placeholder="Your feedback..."></textarea>
+                    <button id="submitFeedback" class="btn btn-warning">Submit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div id="profileModal" class="modal fade" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content bg-dark text-warning">
+                <div class="modal-header border-warning">
+                    <h5 class="modal-title">Edit Profile</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="text" id="editUsername" class="form-control mb-2" placeholder="New Username">
+                    <input type="email" id="editEmail" class="form-control mb-2" placeholder="New Email">
+                    <button id="saveProfile" class="btn btn-warning">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loader" class="loader"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
